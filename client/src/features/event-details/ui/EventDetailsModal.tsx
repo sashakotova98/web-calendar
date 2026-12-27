@@ -90,9 +90,11 @@ export function EventDetailsModal({
   const handleConfirmDelete = async () => {
     setIsDeleting(true);
     try {
-      await removeEvent(event.id);
-      setIsConfirmDeleteOpen(false);
-      onClose();
+      const deleted = await removeEvent(event.id);
+      if (deleted) {
+        setIsConfirmDeleteOpen(false);
+        onClose();
+      }
     } finally {
       setIsDeleting(false);
     }

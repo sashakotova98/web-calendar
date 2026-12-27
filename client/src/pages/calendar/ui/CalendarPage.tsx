@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Button, Toast } from 'ui-kit';
 import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
 import { useEventStore } from '@/entities/event/model/eventStore';
 import type { CalendarEvent } from '@/entities/event/model/types';
@@ -11,8 +12,15 @@ import { Sidebar } from '@/widgets/sidebar/ui/Sidebar';
 
 export function CalendarPage() {
   const viewMode = useCalendarStore((s) => s.viewMode);
+  const isCalendarsLoading = useCalendarStore((s) => s.isLoading);
+  const calendarsError = useCalendarStore((s) => s.error);
   const fetchCalendars = useCalendarStore((s) => s.fetchCalendars);
+  const clearCalendarsError = useCalendarStore((s) => s.clearError);
+
+  const isEventsLoading = useEventStore((s) => s.isLoading);
+  const eventsError = useEventStore((s) => s.error);
   const fetchEvents = useEventStore((s) => s.fetchEvents);
+  const clearEventsError = useEventStore((s) => s.clearError);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
@@ -28,6 +36,20 @@ export function CalendarPage() {
     fetchCalendars();
     fetchEvents();
   }, [fetchCalendars, fetchEvents]);
+
+  const isLoading = isCalendarsLoading || isEventsLoading;
+  const errorMessage = calendarsError || eventsError;
+
+  const handleClearErrors = () => {
+    clearCalendarsError();
+    clearEventsError();
+  };
+
+  const handleRetry = () => {
+    handleClearErrors();
+    fetchCalendars();
+    fetchEvents();
+  };
 
   const handleOpenCreate = () => {
     setEditingEvent(null);
@@ -58,20 +80,47 @@ export function CalendarPage() {
           onCreateEvent={handleOpenCreate}
         />
 
-        <main className="flex-1 min-w-0 p-3 sm:p-5 h-full">
-          {viewMode === 'week' ? (
-            <WeekView
-              onSelectEvent={setSelectedEvent}
-              onSelectSlot={handleSelectSlot}
-            />
+        <main className="flex-1 min-w-0 p-3 sm:p-5 h-full flex flex-col gap-3">
+          {errorMessage && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-sm text-red-700"
+            >
+              <span>{errorMessage}</span>
+              <Button variant="secondary" onClick={handleRetry}>
+                Retry
+              </Button>
+            </div>
+          )}
+
+          {isLoading ? (
+            <div className="flex-1 rounded-xl border border-[#eceef2] bg-white flex flex-col items-center justify-center gap-3 text-sm text-[#5b5f6e]">
+              <span className="h-7 w-7 rounded-full border-2 border-[#00ae1c] border-t-transparent animate-spin" />
+              <span>Loading calendar...</span>
+            </div>
           ) : (
-            <DayView
-              onSelectEvent={setSelectedEvent}
-              onSelectSlot={handleSelectSlot}
-            />
+            <div className="flex-1 min-h-0">
+              {viewMode === 'week' ? (
+                <WeekView
+                  onSelectEvent={setSelectedEvent}
+                  onSelectSlot={handleSelectSlot}
+                />
+              ) : (
+                <DayView
+                  onSelectEvent={setSelectedEvent}
+                  onSelectSlot={handleSelectSlot}
+                />
+              )}
+            </div>
           )}
         </main>
       </div>
+
+      {errorMessage && (
+        <div className="fixed bottom-4 right-4 z-50">
+          <Toast message={errorMessage} onClose={handleClearErrors} />
+        </div>
+      )}
 
       <EventModal
         isOpen={isEventModalOpen}

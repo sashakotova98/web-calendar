@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { addDays, format, isToday, startOfWeek } from 'date-fns';
 import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
+import { layoutDayEvents } from '@/entities/event/lib/layoutEvents';
 import { doesEventOccurOnDate } from '@/entities/event/lib/repeatEvents';
 import { useEventStore } from '@/entities/event/model/eventStore';
 import type { CalendarEvent } from '@/entities/event/model/types';
@@ -21,11 +22,6 @@ function formatTime12h(time24: string): string {
   const period = h >= 12 ? 'pm' : 'am';
   const hour12 = h % 12 === 0 ? 12 : h % 12;
   return `${hour12}:${m} ${period}`;
-}
-
-function timeToMinutes(time: string): number {
-  const [h, m] = time.split(':').map(Number);
-  return (h || 0) * 60 + (m || 0);
 }
 
 interface WeekViewProps {
@@ -149,8 +145,10 @@ export function WeekView({ onSelectEvent, onSelectSlot }: WeekViewProps) {
             <div className="flex-1 grid grid-cols-7 min-w-0">
               {weekDays.map((day) => {
                 const dateStr = format(day, 'yyyy-MM-dd');
-                const dayTimedEvents = visibleEvents.filter(
-                  (ev) => doesEventOccurOnDate(ev, day) && !ev.isAllDay,
+                const dayTimedEvents = layoutDayEvents(
+                  visibleEvents.filter(
+                    (ev) => doesEventOccurOnDate(ev, day) && !ev.isAllDay,
+                  ),
                 );
                 const today = isToday(day);
 
@@ -168,9 +166,7 @@ export function WeekView({ onSelectEvent, onSelectSlot }: WeekViewProps) {
                       />
                     ))}
 
-                    {dayTimedEvents.map((ev) => {
-                      const top = timeToMinutes(ev.startTime);
-                      const height = Math.max(timeToMinutes(ev.endTime) - top, 24);
+                    {dayTimedEvents.map(({ event: ev, top, height, leftPercent, widthPercent }) => {
                       const color =
                         visibleCalendarMap.get(ev.calendarId)?.color ?? '#439BDF';
                       const isCompact = height < 42;
@@ -186,10 +182,12 @@ export function WeekView({ onSelectEvent, onSelectSlot }: WeekViewProps) {
                           style={{
                             top,
                             height,
+                            left: `${leftPercent}%`,
+                            width: `calc(${widthPercent}% - 4px)`,
                             backgroundColor: `${color}40`,
                             borderLeftColor: color,
                           }}
-                          className="absolute left-0 right-1 rounded-r-md border-l-4 px-1.5 py-1 flex flex-col items-start justify-start text-left overflow-hidden hover:opacity-90 cursor-pointer"
+                          className="absolute rounded-r-md border-l-4 px-1.5 py-1 flex flex-col items-start justify-start text-left overflow-hidden hover:opacity-90 cursor-pointer"
                         >
                           {isCompact ? (
                             <div className="w-full text-[11px] font-medium text-[#323749] truncate leading-tight">

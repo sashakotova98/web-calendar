@@ -6,6 +6,7 @@ import { Button, Dropdown } from 'ui-kit';
 import logoIcon from '@/assets/home/HomePage.svg';
 import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
 import type { ViewMode } from '@/entities/calendar/model/types';
+import { useEventStore } from '@/entities/event/model/eventStore';
 import { useUserStore } from '@/entities/user/model/userStore';
 import { auth } from '@/shared/config/firebase';
 
@@ -48,6 +49,13 @@ export function Header({ onToggleSidebar }: HeaderProps) {
   const handlePrev = () => setSelectedDate(subDays(selectedDate, step));
   const handleNext = () => setSelectedDate(addDays(selectedDate, step));
   const handleToday = () => setSelectedDate(new Date());
+  const handleLogout = async () => {
+    setIsUserMenuOpen(false);
+    await signOut(auth);
+    useUserStore.getState().setUser(null);
+    useCalendarStore.getState().reset();
+    useEventStore.getState().reset();
+  };
 
   return (
     <header className="relative z-30 h-16 lg:h-20 bg-white px-3 sm:px-6 lg:px-8 border-b border-[#eceef2] shadow-[0_2px_8px_rgba(0,0,0,0.05)] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
@@ -139,7 +147,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
             <div className="absolute right-0 top-full mt-2 z-50">
               <button
                 type="button"
-                onClick={() => signOut(auth)}
+                onClick={handleLogout}
                 className="flex items-center gap-2 rounded-lg border border-[#dedfe5] bg-white px-4 py-2 text-sm font-medium text-[#323749] shadow-[0_4px_12px_rgba(0,0,0,0.1)] hover:bg-gray-50 whitespace-nowrap cursor-pointer"
               >
                 <LogOut size={15} />

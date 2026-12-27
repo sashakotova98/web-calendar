@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
+import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
+import { useEventStore } from '@/entities/event/model/eventStore';
 import { useUserStore } from '@/entities/user/model/userStore';
 import { CalendarPage } from '@/pages/calendar/ui/CalendarPage';
 import { WelcomePage } from '@/pages/welcome/ui/WelcomePage';
@@ -22,6 +24,8 @@ export function App() {
         });
       } else {
         setUser(null);
+        useCalendarStore.getState().reset();
+        useEventStore.getState().reset();
       }
       setAuthLoading(false);
     });

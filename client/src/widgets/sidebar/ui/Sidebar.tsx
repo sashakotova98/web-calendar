@@ -15,6 +15,7 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen, onClose, onCreateEvent }: SidebarProps) {
   const calendars = useCalendarStore((s) => s.calendars);
+  const isCalendarsLoading = useCalendarStore((s) => s.isLoading);
   const selectedDate = useCalendarStore((s) => s.selectedDate);
   const setSelectedDate = useCalendarStore((s) => s.setSelectedDate);
   const toggleCalendarVisibility = useCalendarStore((s) => s.toggleCalendarVisibility);
@@ -48,9 +49,11 @@ export function Sidebar({ isOpen, onClose, onCreateEvent }: SidebarProps) {
     if (!deletingCalendar || deletingCalendar.isDefault) return;
     setIsDeleting(true);
     try {
-      await removeCalendar(deletingCalendar.id);
-      removeEventsByCalendarId(deletingCalendar.id);
-      setDeletingCalendar(null);
+      const deleted = await removeCalendar(deletingCalendar.id);
+      if (deleted) {
+        removeEventsByCalendarId(deletingCalendar.id);
+        setDeletingCalendar(null);
+      }
     } finally {
       setIsDeleting(false);
     }
@@ -123,7 +126,10 @@ export function Sidebar({ isOpen, onClose, onCreateEvent }: SidebarProps) {
             </button>
           </div>
 
-          <ul className="flex flex-col gap-1.5">
+          {isCalendarsLoading && calendars.length === 0 ? (
+            <p className="text-xs text-[#5b5f6e] py-1">Loading calendars...</p>
+          ) : (
+            <ul className="flex flex-col gap-1.5">
             {calendars.map((calendar) => {
               const isEditingThis = editingCalendar?.id === calendar.id;
               const isDeletingThis = deletingCalendar?.id === calendar.id;
@@ -210,6 +216,7 @@ export function Sidebar({ isOpen, onClose, onCreateEvent }: SidebarProps) {
               );
             })}
           </ul>
+          )}
 
           {isCreatingCalendar && (
             <CalendarModal
