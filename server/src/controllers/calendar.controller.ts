@@ -1,7 +1,9 @@
-// отримує дані з req (body, params, user.uid), викликає service, надсилає res.json(...)
 import { type Request, type Response } from "express";
-import { AppError } from "../middlewares/error.middleware";
 import * as calendarService from "../services/calendar.service";
+import {
+  validateCreateCalendar,
+  validateUpdateCalendar,
+} from "../utils/validation";
 
 export async function getCalendars(req: Request, res: Response): Promise<void> {
   const userId = req.user!.uid;
@@ -14,16 +16,9 @@ export async function createCalendar(
   res: Response,
 ): Promise<void> {
   const userId = req.user!.uid;
-  const { title, color } = req.body;
+  const dto = validateCreateCalendar(req.body);
 
-  if (!title || !color) {
-    throw new AppError(400, "Title and color are required");
-  }
-
-  const calendar = await calendarService.createCalendar(userId, {
-    title,
-    color,
-  });
+  const calendar = await calendarService.createCalendar(userId, dto);
   res.status(201).json(calendar);
 }
 
@@ -33,13 +28,13 @@ export async function updateCalendar(
 ): Promise<void> {
   const userId = req.user!.uid;
   const calendarId = String(req.params.id);
-  const { title, color, isVisible } = req.body;
+  const dto = validateUpdateCalendar(req.body);
 
-  const calendar = await calendarService.updateCalendar(userId, calendarId, {
-    title,
-    color,
-    isVisible,
-  });
+  const calendar = await calendarService.updateCalendar(
+    userId,
+    calendarId,
+    dto,
+  );
   res.json(calendar);
 }
 

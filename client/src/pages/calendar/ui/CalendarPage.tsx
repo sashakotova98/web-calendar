@@ -26,6 +26,7 @@ export function CalendarPage() {
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
+  const [selectedEventDate, setSelectedEventDate] = useState<Date | null>(null);
   const [slotPreset, setSlotPreset] = useState<{
     date?: Date;
     startTime?: string;
@@ -63,8 +64,14 @@ export function CalendarPage() {
     setIsEventModalOpen(true);
   };
 
+  const handleSelectEvent = (event: CalendarEvent, occurrenceDate: Date) => {
+    setSelectedEvent(event);
+    setSelectedEventDate(occurrenceDate);
+  };
+
   const handleEditFromDetails = (event: CalendarEvent) => {
     setSelectedEvent(null);
+    setSelectedEventDate(null);
     setEditingEvent(event);
     setIsEventModalOpen(true);
   };
@@ -102,12 +109,12 @@ export function CalendarPage() {
             <div className="flex-1 min-h-0">
               {viewMode === 'week' ? (
                 <WeekView
-                  onSelectEvent={setSelectedEvent}
+                  onSelectEvent={handleSelectEvent}
                   onSelectSlot={handleSelectSlot}
                 />
               ) : (
                 <DayView
-                  onSelectEvent={setSelectedEvent}
+                  onSelectEvent={handleSelectEvent}
                   onSelectSlot={handleSelectSlot}
                 />
               )}
@@ -133,7 +140,11 @@ export function CalendarPage() {
 
       <EventDetailsModal
         event={selectedEvent}
-        onClose={() => setSelectedEvent(null)}
+        displayDate={selectedEventDate}
+        onClose={() => {
+          setSelectedEvent(null);
+          setSelectedEventDate(null);
+        }}
         onEdit={handleEditFromDetails}
       />
     </div>

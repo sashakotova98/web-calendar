@@ -1,6 +1,6 @@
 import { type Request, type Response } from "express";
-import { AppError } from "../middlewares/error.middleware";
 import * as eventService from "../services/event.service";
+import { validateCreateEvent, validateUpdateEvent } from "../utils/validation";
 
 export async function getEvents(req: Request, res: Response): Promise<void> {
   const userId = req.user!.uid;
@@ -13,47 +13,18 @@ export async function getEvents(req: Request, res: Response): Promise<void> {
 
 export async function createEvent(req: Request, res: Response): Promise<void> {
   const userId = req.user!.uid;
-  const {
-    calendarId,
-    title,
-    description,
-    date,
-    startTime,
-    endTime,
-    isAllDay,
-    repeat,
-  } = req.body;
+  const dto = validateCreateEvent(req.body);
 
-  if (!calendarId || !title || !date) {
-    throw new AppError(400, "calendarId, title and date are required");
-  }
-
-  if (!isAllDay && (!startTime || !endTime)) {
-    throw new AppError(
-      400,
-      "startTime and endTime are required when isAllDay is false",
-    );
-  }
-
-  const event = await eventService.createEvent(userId, {
-    calendarId,
-    title,
-    description,
-    date,
-    startTime,
-    endTime,
-    isAllDay,
-    repeat,
-  });
-
+  const event = await eventService.createEvent(userId, dto);
   res.status(201).json(event);
 }
 
 export async function updateEvent(req: Request, res: Response): Promise<void> {
   const userId = req.user!.uid;
   const eventId = String(req.params.id);
+  const dto = validateUpdateEvent(req.body);
 
-  const event = await eventService.updateEvent(userId, eventId, req.body);
+  const event = await eventService.updateEvent(userId, eventId, dto);
   res.json(event);
 }
 

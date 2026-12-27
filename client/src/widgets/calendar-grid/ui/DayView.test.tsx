@@ -77,6 +77,6 @@ describe("DayView", () => {
 
     await user.click(screen.getByText("Visible Standup"));
 
-    expect(onSelectEvent).toHaveBeenCalledWith(visibleEvent);
+    expect(onSelectEvent).toHaveBeenCalledWith(visibleEvent, expect.any(Date));
   });
 });

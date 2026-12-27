@@ -25,7 +25,7 @@ function formatTime12h(time24: string): string {
 }
 
 interface WeekViewProps {
-  onSelectEvent: (event: CalendarEvent) => void;
+  onSelectEvent: (event: CalendarEvent, occurrenceDate: Date) => void;
   onSelectSlot: (date: Date, startTime: string, endTime: string) => void;
 }
 
@@ -108,7 +108,7 @@ export function WeekView({ onSelectEvent, onSelectSlot }: WeekViewProps) {
                             <button
                               key={ev.id}
                               type="button"
-                              onClick={() => onSelectEvent(ev)}
+                              onClick={() => onSelectEvent(ev, day)}
                               style={{
                                 backgroundColor: `${color}45`,
                                 borderLeftColor: color,
@@ -177,7 +177,7 @@ export function WeekView({ onSelectEvent, onSelectSlot }: WeekViewProps) {
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            onSelectEvent(ev);
+                            onSelectEvent(ev, day);
                           }}
                           style={{
                             top,

@@ -25,7 +25,7 @@ function formatTime12h(time24: string): string {
 }
 
 interface DayViewProps {
-  onSelectEvent: (event: CalendarEvent) => void;
+  onSelectEvent: (event: CalendarEvent, occurrenceDate: Date) => void;
   onSelectSlot: (date: Date, startTime: string, endTime: string) => void;
 }
 
@@ -99,7 +99,7 @@ export function DayView({ onSelectEvent, onSelectSlot }: DayViewProps) {
                   <button
                     key={ev.id}
                     type="button"
-                    onClick={() => onSelectEvent(ev)}
+                    onClick={() => onSelectEvent(ev, selectedDate)}
                     style={{ backgroundColor: `${color}45`, borderLeftColor: color }}
                     className="w-full text-left rounded-r-md border-l-4 px-2.5 py-1 text-xs font-medium text-[#323749] hover:opacity-85 cursor-pointer truncate"
                   >
@@ -148,7 +148,7 @@ export function DayView({ onSelectEvent, onSelectSlot }: DayViewProps) {
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onSelectEvent(ev);
+                    onSelectEvent(ev, selectedDate);
                   }}
                   style={{
                     top,

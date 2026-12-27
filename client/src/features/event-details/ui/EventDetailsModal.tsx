@@ -42,12 +42,14 @@ function getRepeatLabel(repeat: RepeatType, date: Date): string | null {
 
 interface EventDetailsModalProps {
   event: CalendarEvent | null;
+  displayDate?: Date | null;
   onClose: () => void;
   onEdit: (event: CalendarEvent) => void;
 }
 
 export function EventDetailsModal({
   event,
+  displayDate,
   onClose,
   onEdit,
 }: EventDetailsModalProps) {
@@ -73,7 +75,7 @@ export function EventDetailsModal({
   if (!event) return null;
 
   const calendar = calendars.find((c) => c.id === event.calendarId);
-  const parsedDate = parseISO(event.date);
+  const parsedDate = displayDate ?? parseISO(event.date);
   const formattedDate = format(parsedDate, 'EEEE, MMMM d');
 
   const timeRange =
