@@ -7,6 +7,17 @@ import type {
   ViewMode,
 } from "./types";
 
+const VIEW_MODE_STORAGE_KEY = "calendar-view-mode";
+
+function loadInitialViewMode(): ViewMode {
+  try {
+    const saved = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    return saved === "week" || saved === "day" ? saved : "day";
+  } catch {
+    return "day";
+  }
+}
+
 interface CalendarState {
   calendars: Calendar[];
   selectedDate: Date;
@@ -29,15 +40,23 @@ interface CalendarState {
 export const useCalendarStore = create<CalendarState>((set, get) => ({
   calendars: [],
   selectedDate: new Date(),
-  viewMode: "day",
+  viewMode: loadInitialViewMode(),
   isLoading: false,
   togglingIds: [],
   error: null,
 
   setSelectedDate: (selectedDate) => set({ selectedDate }),
-  setViewMode: (viewMode) => set({ viewMode }),
+  setViewMode: (viewMode) => {
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, viewMode);
+    } catch {}
+    set({ viewMode });
+  },
   clearError: () => set({ error: null }),
-  reset: () =>
+  reset: () => {
+    try {
+      localStorage.removeItem(VIEW_MODE_STORAGE_KEY);
+    } catch {}
     set({
       calendars: [],
       selectedDate: new Date(),
@@ -45,7 +64,8 @@ export const useCalendarStore = create<CalendarState>((set, get) => ({
       isLoading: false,
       togglingIds: [],
       error: null,
-    }),
+    });
+  },
 
   fetchCalendars: async () => {
     set({ isLoading: true, error: null });

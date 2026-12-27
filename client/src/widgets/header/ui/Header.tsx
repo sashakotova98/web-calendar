@@ -114,6 +114,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
       <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 shrink-0">
         <div className="w-21 sm:w-23">
           <Dropdown
+            key={viewMode}
             label="View"
             options={VIEW_OPTIONS}
             defaultValue={viewMode}
