@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { format, parseISO } from 'date-fns';
 import {
   AlignLeft,
   Calendar as CalendarIcon,
-  ChevronDown,
   Clock,
   Type,
 } from 'lucide-react';
@@ -13,6 +12,7 @@ import { useEventStore } from '@/entities/event/model/eventStore';
 import type { CalendarEvent, RepeatType } from '@/entities/event/model/types';
 import { getErrorMessage } from '@/shared/api/getErrorMessage';
 import { formatTime12h } from '@/shared/lib/time';
+import { FormSelect } from '@/shared/ui/FormSelect';
 
 const TIME_OPTIONS = Array.from({ length: 96 }, (_, index) => {
   const hours = String(Math.floor(index / 4)).padStart(2, '0');
@@ -60,8 +60,6 @@ export function EventModal({
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const formRef = useRef<HTMLFormElement>(null);
-
   useEffect(() => {
     if (!isOpen) return;
 
@@ -108,36 +106,29 @@ export function EventModal({
     return () => document.removeEventListener('mousedown', handlePointerDown);
   }, [openDropdown]);
 
-  useEffect(() => {
-    if (openDropdown !== 'start' && openDropdown !== 'end') return;
-    const selectedBtn = formRef.current?.querySelector<HTMLElement>(
-      '[data-selected-time="true"]',
-    );
-    selectedBtn?.scrollIntoView({ block: 'center' });
-  }, [openDropdown]);
-
   const parsedDate = parseISO(date);
   const formattedDateLabel = format(parsedDate, 'EEEE, MMMM d');
-  const weekdayName = format(parsedDate, 'EEEE');
-  const monthDayName = format(parsedDate, 'MMMM d');
 
   const repeatOptions: { value: RepeatType; label: string }[] = [
     { value: 'none', label: 'Does not repeat' },
     { value: 'daily', label: 'Daily' },
-    { value: 'weekly', label: `Weekly on ${weekdayName}` },
+    { value: 'weekly', label: `Weekly on ${format(parsedDate, 'EEEE')}` },
     { value: 'monthly', label: 'Monthly' },
-    { value: 'annually', label: `Annually on ${monthDayName}` },
+    { value: 'annually', label: `Annually on ${format(parsedDate, 'MMMM d')}` },
     { value: 'weekdays', label: 'Every weekday (Mon–Fri)' },
   ];
 
-  const selectedRepeatLabel =
-    repeatOptions.find((opt) => opt.value === repeat)?.label ?? 'Does not repeat';
-  const selectedCalendar =
-    calendars.find((c) => c.id === calendarId) ?? calendars[0];
+  const calendarOptions = calendars.map((cal) => ({
+    value: cal.id,
+    label: cal.title,
+    color: cal.color,
+  }));
 
   const toggleDropdown = (name: Exclude<OpenDropdown, null>) => {
     setOpenDropdown((prev) => (prev === name ? null : name));
   };
+
+  const closeDropdown = () => setOpenDropdown(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -186,7 +177,7 @@ export function EventModal({
       isOpen={isOpen}
       onClose={onClose}
     >
-      <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-5 pt-1">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5 pt-1">
         <div className="flex items-start gap-3">
           <Type size={16} className="mt-5 shrink-0 text-[#5b5f6e]" />
           <div className="flex-1 min-w-0">
@@ -223,7 +214,7 @@ export function EventModal({
                       defaultValue={parsedDate}
                       onDateChange={(picked) => {
                         setDate(format(picked, 'yyyy-MM-dd'));
-                        setOpenDropdown(null);
+                        closeDropdown();
                       }}
                     />
                   </div>
@@ -233,73 +224,31 @@ export function EventModal({
               <div className={isAllDay ? 'opacity-40 pointer-events-none' : ''}>
                 <span className="block text-[11px] font-bold text-[#323749]">Time</span>
                 <div className="flex items-end gap-2">
-                  <div className="relative flex-1" data-dropdown-root>
-                    <button
-                      type="button"
-                      onClick={() => toggleDropdown('start')}
-                      className="w-full pt-1 pb-2 border-b border-[#858585] text-left text-[15px] text-[#323749] hover:border-[#323749] cursor-pointer whitespace-nowrap"
-                    >
-                      {formatTime12h(startTime)}
-                    </button>
-
-                    {openDropdown === 'start' && (
-                      <ul className="absolute left-0 top-full mt-1 z-50 w-28 max-h-48 overflow-y-auto rounded-lg border border-[#dedfe5] bg-white py-1 shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
-                        {TIME_OPTIONS.map((opt) => (
-                          <li key={opt.value}>
-                            <button
-                              type="button"
-                              data-selected-time={opt.value === startTime ? 'true' : undefined}
-                              onClick={() => {
-                                setStartTime(opt.value);
-                                setOpenDropdown(null);
-                              }}
-                              className={[
-                                'w-full px-3 py-1.5 text-left text-sm cursor-pointer hover:bg-gray-100',
-                                opt.value === startTime ? 'bg-gray-100 font-medium' : '',
-                              ].join(' ')}
-                            >
-                              {opt.label}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
+                  <FormSelect
+                    options={TIME_OPTIONS}
+                    value={startTime}
+                    onChange={setStartTime}
+                    isOpen={openDropdown === 'start'}
+                    onToggle={() => toggleDropdown('start')}
+                    onClose={closeDropdown}
+                    autoScrollSelected
+                    triggerClassName="pt-1 pb-2 text-[15px] whitespace-nowrap"
+                    menuClassName="left-0 w-28 max-h-48"
+                  />
 
                   <span className="pb-2 text-gray-400">–</span>
 
-                  <div className="relative flex-1" data-dropdown-root>
-                    <button
-                      type="button"
-                      onClick={() => toggleDropdown('end')}
-                      className="w-full pt-1 pb-2 border-b border-[#858585] text-left text-[15px] text-[#323749] hover:border-[#323749] cursor-pointer whitespace-nowrap"
-                    >
-                      {formatTime12h(endTime)}
-                    </button>
-
-                    {openDropdown === 'end' && (
-                      <ul className="absolute right-0 top-full mt-1 z-50 w-28 max-h-48 overflow-y-auto rounded-lg border border-[#dedfe5] bg-white py-1 shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
-                        {TIME_OPTIONS.map((opt) => (
-                          <li key={opt.value}>
-                            <button
-                              type="button"
-                              data-selected-time={opt.value === endTime ? 'true' : undefined}
-                              onClick={() => {
-                                setEndTime(opt.value);
-                                setOpenDropdown(null);
-                              }}
-                              className={[
-                                'w-full px-3 py-1.5 text-left text-sm cursor-pointer hover:bg-gray-100',
-                                opt.value === endTime ? 'bg-gray-100 font-medium' : '',
-                              ].join(' ')}
-                            >
-                              {opt.label}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
+                  <FormSelect
+                    options={TIME_OPTIONS}
+                    value={endTime}
+                    onChange={setEndTime}
+                    isOpen={openDropdown === 'end'}
+                    onToggle={() => toggleDropdown('end')}
+                    onClose={closeDropdown}
+                    autoScrollSelected
+                    triggerClassName="pt-1 pb-2 text-[15px] whitespace-nowrap"
+                    menuClassName="right-0 w-28 max-h-48"
+                  />
                 </div>
               </div>
             </div>
@@ -311,37 +260,18 @@ export function EventModal({
                 onChange={(e) => setIsAllDay(e.target.checked)}
               />
 
-              <div className="relative min-w-42.5" data-dropdown-root>
-                <button
-                  type="button"
-                  onClick={() => toggleDropdown('repeat')}
-                  className="w-full pb-1.5 border-b border-[#858585] flex items-center justify-between gap-2 text-sm text-[#323749] hover:border-[#323749] cursor-pointer"
-                >
-                  <span className="truncate">{selectedRepeatLabel}</span>
-                  <ChevronDown size={15} className="shrink-0 text-[#5b5f6e]" />
-                </button>
-
-                {openDropdown === 'repeat' && (
-                  <ul className="absolute left-0 top-full mt-1 z-50 min-w-52.5 rounded-lg border border-[#dedfe5] bg-white py-1 shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
-                    {repeatOptions.map((opt) => (
-                      <li key={opt.value}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setRepeat(opt.value);
-                            setOpenDropdown(null);
-                          }}
-                          className={[
-                            'w-full px-3 py-2 text-left text-sm cursor-pointer hover:bg-gray-100',
-                            opt.value === repeat ? 'bg-gray-100 font-medium' : '',
-                          ].join(' ')}
-                        >
-                          {opt.label}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+              <div className="min-w-42.5">
+                <FormSelect
+                  options={repeatOptions}
+                  value={repeat}
+                  onChange={(v) => setRepeat(v as RepeatType)}
+                  isOpen={openDropdown === 'repeat'}
+                  onToggle={() => toggleDropdown('repeat')}
+                  onClose={closeDropdown}
+                  showChevron
+                  triggerClassName="pb-1.5 text-sm"
+                  menuClassName="left-0 min-w-[210px] max-h-56"
+                />
               </div>
             </div>
           </div>
@@ -349,51 +279,17 @@ export function EventModal({
 
         <div className="flex items-start gap-3">
           <CalendarIcon size={16} className="mt-5 shrink-0 text-[#5b5f6e]" />
-          <div className="relative flex-1 min-w-0" data-dropdown-root>
-            <span className="block text-[11px] font-bold text-[#323749]">Calendar</span>
-            <button
-              type="button"
-              onClick={() => toggleDropdown('calendar')}
-              className="w-full pt-1 pb-2 border-b border-[#858585] flex items-center justify-between gap-2 text-[15px] text-[#323749] hover:border-[#323749] cursor-pointer"
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <span
-                  className="h-3.5 w-3.5 shrink-0 rounded-[3px]"
-                  style={{ backgroundColor: selectedCalendar?.color ?? '#439BDF' }}
-                />
-                <span className="truncate">
-                  {selectedCalendar?.title ?? 'Select calendar'}
-                </span>
-              </span>
-              <ChevronDown size={16} className="shrink-0 text-[#5b5f6e]" />
-            </button>
-
-            {openDropdown === 'calendar' && (
-              <ul className="absolute left-0 right-0 top-full mt-1 z-50 max-h-48 overflow-y-auto rounded-lg border border-[#dedfe5] bg-white py-1 shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
-                {calendars.map((cal) => (
-                  <li key={cal.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCalendarId(cal.id);
-                        setOpenDropdown(null);
-                      }}
-                      className={[
-                        'w-full px-3 py-2 flex items-center gap-2.5 text-left text-sm cursor-pointer hover:bg-gray-100',
-                        cal.id === calendarId ? 'bg-gray-100 font-medium' : '',
-                      ].join(' ')}
-                    >
-                      <span
-                        className="h-3.5 w-3.5 shrink-0 rounded-[3px]"
-                        style={{ backgroundColor: cal.color }}
-                      />
-                      <span className="truncate">{cal.title}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <FormSelect
+            label="Calendar"
+            placeholder="Select calendar"
+            options={calendarOptions}
+            value={calendarId}
+            onChange={setCalendarId}
+            isOpen={openDropdown === 'calendar'}
+            onToggle={() => toggleDropdown('calendar')}
+            onClose={closeDropdown}
+            showChevron
+          />
         </div>
 
         <div className="flex items-start gap-3">
