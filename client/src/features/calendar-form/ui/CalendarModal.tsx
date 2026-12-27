@@ -1,8 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Palette, Type } from 'lucide-react';
 import { Button, ColourPicker, Input, ModalContent } from 'ui-kit';
-import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
-import type { Calendar } from '@/entities/calendar/model/types';
+import { useCalendarStore, type Calendar } from '@/entities/calendar';
 import { getErrorMessage } from '@/shared/api/getErrorMessage';
 
 const CALENDAR_COLORS = [

@@ -1,9 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useCalendarStore } from "@/entities/calendar/model/calendarStore";
-import { useEventStore } from "@/entities/event/model/eventStore";
-import type { CalendarEvent } from "@/entities/event/model/types";
+import { useCalendarStore } from "@/entities/calendar";
+import { useEventStore, type CalendarEvent } from "@/entities/event";
 import { DayView } from "./DayView";
 
 const visibleEvent: CalendarEvent = {

@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
-import { useEventStore } from '@/entities/event/model/eventStore';
-import { useUserStore } from '@/entities/user/model/userStore';
-import { CalendarPage } from '@/pages/calendar/ui/CalendarPage';
-import { WelcomePage } from '@/pages/welcome/ui/WelcomePage';
+import { useCalendarStore } from '@/entities/calendar';
+import { useEventStore } from '@/entities/event';
+import { useUserStore } from '@/entities/user';
+import { CalendarPage } from '@/pages/calendar';
+import { WelcomePage } from '@/pages/welcome';
 import { auth } from '@/shared/config/firebase';
 
 export function App() {

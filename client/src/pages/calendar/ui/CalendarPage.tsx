@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Button, Toast } from 'ui-kit';
-import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
-import { useEventStore } from '@/entities/event/model/eventStore';
-import type { CalendarEvent } from '@/entities/event/model/types';
-import { EventDetailsModal } from '@/features/event-details/ui/EventDetailsModal';
-import { EventModal } from '@/features/event-form/ui/EventModal';
-import { DayView } from '@/widgets/calendar-grid/ui/DayView';
-import { WeekView } from '@/widgets/calendar-grid/ui/WeekView';
-import { Header } from '@/widgets/header/ui/Header';
-import { Sidebar } from '@/widgets/sidebar/ui/Sidebar';
+import { useCalendarStore } from '@/entities/calendar';
+import { useEventStore, type CalendarEvent } from '@/entities/event';
+import { EventDetailsModal } from '@/features/event-details';
+import { EventModal } from '@/features/event-form';
+import { DayView, WeekView } from '@/widgets/calendar-grid';
+import { Header } from '@/widgets/header';
+import { Sidebar } from '@/widgets/sidebar';
 
 export function CalendarPage() {
   const viewMode = useCalendarStore((s) => s.viewMode);

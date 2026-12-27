@@ -2,10 +2,9 @@ import { useState, type CSSProperties } from 'react';
 import { format } from 'date-fns';
 import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Button, Checkbox, DatePicker, ModalContent } from 'ui-kit';
-import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
-import type { Calendar } from '@/entities/calendar/model/types';
-import { useEventStore } from '@/entities/event/model/eventStore';
-import { CalendarModal } from '@/features/calendar-form/ui/CalendarModal';
+import { useCalendarStore, type Calendar } from '@/entities/calendar';
+import { useEventStore } from '@/entities/event';
+import { CalendarModal } from '@/features/calendar-form';
 
 interface SidebarProps {
   isOpen: boolean;

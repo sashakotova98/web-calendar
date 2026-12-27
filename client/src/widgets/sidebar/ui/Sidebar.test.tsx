@@ -1,8 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useCalendarStore } from "@/entities/calendar/model/calendarStore";
-import type { Calendar } from "@/entities/calendar/model/types";
+import { useCalendarStore, type Calendar } from "@/entities/calendar";
 import { Sidebar } from "./Sidebar";
 
 const defaultCalendar: Calendar = {

@@ -7,9 +7,12 @@ import {
   Type,
 } from 'lucide-react';
 import { Button, Checkbox, DatePicker, Input, Modal, Textarea } from 'ui-kit';
-import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
-import { useEventStore } from '@/entities/event/model/eventStore';
-import type { CalendarEvent, RepeatType } from '@/entities/event/model/types';
+import { useCalendarStore } from '@/entities/calendar';
+import {
+  useEventStore,
+  type CalendarEvent,
+  type RepeatType,
+} from '@/entities/event';
 import { getErrorMessage } from '@/shared/api/getErrorMessage';
 import { formatTime12h } from '@/shared/lib/time';
 import { FormSelect } from '@/shared/ui/FormSelect';

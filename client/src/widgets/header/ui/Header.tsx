@@ -4,10 +4,9 @@ import { signOut } from 'firebase/auth';
 import { ChevronLeft, ChevronRight, LogOut, Menu } from 'lucide-react';
 import { Button, Dropdown } from 'ui-kit';
 import logoIcon from '@/assets/home/HomePage.svg';
-import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
-import type { ViewMode } from '@/entities/calendar/model/types';
-import { useEventStore } from '@/entities/event/model/eventStore';
-import { useUserStore } from '@/entities/user/model/userStore';
+import { useCalendarStore, type ViewMode } from '@/entities/calendar';
+import { useEventStore } from '@/entities/event';
+import { useUserStore } from '@/entities/user';
 import { auth } from '@/shared/config/firebase';
 
 const VIEW_OPTIONS = [

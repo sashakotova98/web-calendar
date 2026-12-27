@@ -1,5 +1,5 @@
 import logoIcon from '@/assets/home/HomePage.svg';
-import { GoogleLoginButton } from '@/features/auth-google/ui/GoogleLoginButton';
+import { GoogleLoginButton } from '@/features/auth-google';
 
 export function WelcomePage() {
   return (

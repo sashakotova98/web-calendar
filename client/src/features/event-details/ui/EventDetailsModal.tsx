@@ -10,9 +10,12 @@ import {
   X,
 } from 'lucide-react';
 import { Button, Modal } from 'ui-kit';
-import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
-import { useEventStore } from '@/entities/event/model/eventStore';
-import type { CalendarEvent, RepeatType } from '@/entities/event/model/types';
+import { useCalendarStore } from '@/entities/calendar';
+import {
+  useEventStore,
+  type CalendarEvent,
+  type RepeatType,
+} from '@/entities/event';
 import { formatTime12h } from '@/shared/lib/time';
 
 function getRepeatLabel(repeat: RepeatType, date: Date): string | null {

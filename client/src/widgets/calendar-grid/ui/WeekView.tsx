@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { addDays, format, isToday, startOfWeek } from 'date-fns';
-import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
-import { layoutDayEvents } from '@/entities/event/lib/layoutEvents';
-import { doesEventOccurOnDate } from '@/entities/event/lib/repeatEvents';
-import { useEventStore } from '@/entities/event/model/eventStore';
-import type { CalendarEvent } from '@/entities/event/model/types';
+import { useCalendarStore } from '@/entities/calendar';
+import {
+  doesEventOccurOnDate,
+  layoutDayEvents,
+  useEventStore,
+  type CalendarEvent,
+} from '@/entities/event';
 import { formatHourLabel, formatTime12h } from '@/shared/lib/time';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
