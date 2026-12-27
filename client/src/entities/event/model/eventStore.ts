@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { getErrorMessage } from "@/shared/api/getErrorMessage";
 import { eventApi } from "../api/eventApi";
 import type { CalendarEvent, CreateEventDto, UpdateEventDto } from "./types";
 
@@ -34,9 +35,12 @@ export const useEventStore = create<EventState>((set) => ({
     try {
       const events = await eventApi.getAll(from, to);
       set({ events, isLoading: false });
-    } catch {
+    } catch (err) {
       set({
-        error: "Server is unavailable. Failed to load events.",
+        error: getErrorMessage(
+          err,
+          "Server is unavailable. Failed to load events.",
+        ),
         isLoading: false,
       });
     }
@@ -64,8 +68,13 @@ export const useEventStore = create<EventState>((set) => ({
         error: null,
       }));
       return true;
-    } catch {
-      set({ error: "Server is unavailable. Failed to delete event." });
+    } catch (err) {
+      set({
+        error: getErrorMessage(
+          err,
+          "Server is unavailable. Failed to delete event.",
+        ),
+      });
       return false;
     }
   },

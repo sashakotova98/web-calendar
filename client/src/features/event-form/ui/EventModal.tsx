@@ -11,6 +11,7 @@ import { Button, Checkbox, DatePicker, Input, Modal, Textarea } from 'ui-kit';
 import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
 import { useEventStore } from '@/entities/event/model/eventStore';
 import type { CalendarEvent, RepeatType } from '@/entities/event/model/types';
+import { getErrorMessage } from '@/shared/api/getErrorMessage';
 
 
 function formatTime12h(time24: string): string {
@@ -181,8 +182,8 @@ export function EventModal({
         await addEvent(payload);
       }
       onClose();
-    } catch {
-      setError('Failed to save event');
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to save event'));
     } finally {
       setIsSubmitting(false);
     }

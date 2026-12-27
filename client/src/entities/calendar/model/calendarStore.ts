@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { getErrorMessage } from "@/shared/api/getErrorMessage";
 import { calendarApi } from "../api/calendarApi";
 import type {
   Calendar,
@@ -72,9 +73,12 @@ export const useCalendarStore = create<CalendarState>((set, get) => ({
     try {
       const calendars = await calendarApi.getAll();
       set({ calendars, isLoading: false });
-    } catch {
+    } catch (err) {
       set({
-        error: "Server is unavailable. Failed to load calendars.",
+        error: getErrorMessage(
+          err,
+          "Server is unavailable. Failed to load calendars.",
+        ),
         isLoading: false,
       });
     }
@@ -116,12 +120,15 @@ export const useCalendarStore = create<CalendarState>((set, get) => ({
       set((state) => ({
         calendars: state.calendars.map((cal) => (cal.id === id ? updated : cal)),
       }));
-    } catch {
+    } catch (err) {
       set((state) => ({
         calendars: state.calendars.map((cal) =>
           cal.id === id ? { ...cal, isVisible: target.isVisible } : cal,
         ),
-        error: "Server is unavailable. Failed to update calendar.",
+        error: getErrorMessage(
+          err,
+          "Server is unavailable. Failed to update calendar.",
+        ),
       }));
     } finally {
       set((state) => ({
@@ -138,8 +145,13 @@ export const useCalendarStore = create<CalendarState>((set, get) => ({
         error: null,
       }));
       return true;
-    } catch {
-      set({ error: "Server is unavailable. Failed to delete calendar." });
+    } catch (err) {
+      set({
+        error: getErrorMessage(
+          err,
+          "Server is unavailable. Failed to delete calendar.",
+        ),
+      });
       return false;
     }
   },

@@ -3,6 +3,7 @@ import { Palette, Type } from 'lucide-react';
 import { Button, ColourPicker, Input, ModalContent } from 'ui-kit';
 import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
 import type { Calendar } from '@/entities/calendar/model/types';
+import { getErrorMessage } from '@/shared/api/getErrorMessage';
 
 const CALENDAR_COLORS = [
   { label: 'Purple', value: '#9F2957' },
@@ -59,8 +60,8 @@ export function CalendarModal({ isOpen, calendar, onClose }: CalendarModalProps)
         await addCalendar({ title: title.trim(), color });
       }
       onClose();
-    } catch {
-      setError('Failed to save calendar');
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to save calendar'));
     } finally {
       setIsSubmitting(false);
     }
