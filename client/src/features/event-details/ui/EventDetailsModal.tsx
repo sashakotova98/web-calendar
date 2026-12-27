@@ -45,6 +45,7 @@ interface EventDetailsModalProps {
   displayDate?: Date | null;
   onClose: () => void;
   onEdit: (event: CalendarEvent) => void;
+  onDeleted?: () => void;
 }
 
 export function EventDetailsModal({
@@ -52,6 +53,7 @@ export function EventDetailsModal({
   displayDate,
   onClose,
   onEdit,
+  onDeleted,
 }: EventDetailsModalProps) {
   const calendars = useCalendarStore((s) => s.calendars);
   const removeEvent = useEventStore((s) => s.removeEvent);
@@ -95,6 +97,7 @@ export function EventDetailsModal({
       const deleted = await removeEvent(event.id);
       if (deleted) {
         setIsConfirmDeleteOpen(false);
+        onDeleted?.();
         onClose();
       }
     } finally {

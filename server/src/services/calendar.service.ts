@@ -22,10 +22,17 @@ export async function getUserCalendars(userId: string): Promise<Calendar[]> {
     return [defaultCalendar];
   }
 
-  return snapshot.docs.map((doc) => ({
-    id: doc.id,
-    ...(doc.data() as Omit<Calendar, "id">),
-  }));
+  return snapshot.docs
+    .map((doc) => ({
+      id: doc.id,
+      ...(doc.data() as Omit<Calendar, "id">),
+    }))
+    .sort((a, b) => {
+      if (a.isDefault !== b.isDefault) {
+        return a.isDefault ? -1 : 1;
+      }
+      return a.createdAt.localeCompare(b.createdAt);
+    });
 }
 
 export async function createCalendar(

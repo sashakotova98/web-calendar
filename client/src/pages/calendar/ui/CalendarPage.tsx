@@ -27,6 +27,7 @@ export function CalendarPage() {
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [selectedEventDate, setSelectedEventDate] = useState<Date | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [slotPreset, setSlotPreset] = useState<{
     date?: Date;
     startTime?: string;
@@ -37,6 +38,12 @@ export function CalendarPage() {
     fetchCalendars();
     fetchEvents();
   }, [fetchCalendars, fetchEvents]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = setTimeout(() => setToastMessage(null), 2000);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   const isLoading = isCalendarsLoading || isEventsLoading;
   const errorMessage = calendarsError || eventsError;
@@ -85,6 +92,7 @@ export function CalendarPage() {
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
           onCreateEvent={handleOpenCreate}
+          onCalendarDeleted={() => setToastMessage('Calendar deleted')}
         />
 
         <main className="flex-1 min-w-0 p-3 sm:p-5 h-full flex flex-col gap-3">
@@ -123,9 +131,15 @@ export function CalendarPage() {
         </main>
       </div>
 
-      {errorMessage && (
-        <div className="fixed bottom-4 right-4 z-50">
-          <Toast message={errorMessage} onClose={handleClearErrors} />
+      {(errorMessage || toastMessage) && (
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 scale-110 sm:scale-125 origin-bottom">
+          <Toast
+            message={errorMessage ?? toastMessage ?? ''}
+            onClose={() => {
+              if (errorMessage) handleClearErrors();
+              setToastMessage(null);
+            }}
+          />
         </div>
       )}
 
@@ -146,6 +160,7 @@ export function CalendarPage() {
           setSelectedEventDate(null);
         }}
         onEdit={handleEditFromDetails}
+        onDeleted={() => setToastMessage('Event deleted')}
       />
     </div>
   );

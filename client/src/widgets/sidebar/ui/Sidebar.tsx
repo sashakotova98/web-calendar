@@ -11,9 +11,15 @@ interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
   onCreateEvent: () => void;
+  onCalendarDeleted?: () => void;
 }
 
-export function Sidebar({ isOpen, onClose, onCreateEvent }: SidebarProps) {
+export function Sidebar({
+  isOpen,
+  onClose,
+  onCreateEvent,
+  onCalendarDeleted,
+}: SidebarProps) {
   const calendars = useCalendarStore((s) => s.calendars);
   const isCalendarsLoading = useCalendarStore((s) => s.isLoading);
   const selectedDate = useCalendarStore((s) => s.selectedDate);
@@ -53,6 +59,7 @@ export function Sidebar({ isOpen, onClose, onCreateEvent }: SidebarProps) {
       if (deleted) {
         removeEventsByCalendarId(deletingCalendar.id);
         setDeletingCalendar(null);
+        onCalendarDeleted?.();
       }
     } finally {
       setIsDeleting(false);
