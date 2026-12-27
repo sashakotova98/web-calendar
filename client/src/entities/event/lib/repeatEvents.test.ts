@@ -72,6 +72,18 @@ describe('doesEventOccurOnDate', () => {
     expect(matchesOther).toBe(false);
   });
 
+  it('moves monthly event on the 31st to the last day of shorter months', () => {
+    const event = makeEvent('monthly', '2027-01-31');
+    const febLastDay = new Date('2027-02-28T12:00:00');
+    const aprLastDay = new Date('2027-04-30T12:00:00');
+
+    const matchesFeb = doesEventOccurOnDate(event, febLastDay);
+    const matchesApr = doesEventOccurOnDate(event, aprLastDay);
+
+    expect(matchesFeb).toBe(true);
+    expect(matchesApr).toBe(true);
+  });
+
   it('matches same month and day when repeat is annually', () => {
     const event = makeEvent('annually', '2026-12-24');
     const nextYearSameDay = new Date('2027-12-24T12:00:00');

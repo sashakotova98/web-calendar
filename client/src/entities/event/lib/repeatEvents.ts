@@ -1,6 +1,7 @@
 import {
   getDate,
   getDay,
+  getDaysInMonth,
   getMonth,
   isBefore,
   isSameDay,
@@ -27,8 +28,10 @@ export function doesEventOccurOnDate(
       return true;
     case 'weekly':
       return getDay(target) === getDay(eventStart);
-    case 'monthly':
-      return getDate(target) === getDate(eventStart);
+    case 'monthly': {
+      const expectedDay = Math.min(getDate(eventStart), getDaysInMonth(target));
+      return getDate(target) === expectedDay;
+    }
     case 'annually':
       return (
         getMonth(target) === getMonth(eventStart) &&
