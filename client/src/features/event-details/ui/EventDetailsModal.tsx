@@ -13,15 +13,7 @@ import { Button, Modal } from 'ui-kit';
 import { useCalendarStore } from '@/entities/calendar/model/calendarStore';
 import { useEventStore } from '@/entities/event/model/eventStore';
 import type { CalendarEvent, RepeatType } from '@/entities/event/model/types';
-
-function formatTime12h(time24: string): string {
-  const [hStr, mStr] = time24.split(':');
-  const h = Number(hStr ?? 0);
-  const m = mStr ?? '00';
-  const period = h >= 12 ? 'pm' : 'am';
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return `${hour12}:${m} ${period}`;
-}
+import { formatTime12h } from '@/shared/lib/time';
 
 function getRepeatLabel(repeat: RepeatType, date: Date): string | null {
   switch (repeat) {

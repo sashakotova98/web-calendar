@@ -5,24 +5,10 @@ import { layoutDayEvents } from '@/entities/event/lib/layoutEvents';
 import { doesEventOccurOnDate } from '@/entities/event/lib/repeatEvents';
 import { useEventStore } from '@/entities/event/model/eventStore';
 import type { CalendarEvent } from '@/entities/event/model/types';
+import { formatHourLabel, formatTime12h } from '@/shared/lib/time';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const HOUR_HEIGHT = 60;
-
-function formatHourLabel(hour: number): string {
-  if (hour === 0) return '';
-  if (hour === 12) return '12 pm';
-  return hour < 12 ? `${hour} am` : `${hour - 12} pm`;
-}
-
-function formatTime12h(time24: string): string {
-  const [hStr, mStr] = time24.split(':');
-  const h = Number(hStr ?? 0);
-  const m = mStr ?? '00';
-  const period = h >= 12 ? 'pm' : 'am';
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return `${hour12}:${m} ${period}`;
-}
 
 interface WeekViewProps {
   onSelectEvent: (event: CalendarEvent, occurrenceDate: Date) => void;
