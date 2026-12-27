@@ -22,6 +22,7 @@ export function Sidebar({
 }: SidebarProps) {
   const calendars = useCalendarStore((s) => s.calendars);
   const isCalendarsLoading = useCalendarStore((s) => s.isLoading);
+  const togglingIds = useCalendarStore((s) => s.togglingIds);
   const selectedDate = useCalendarStore((s) => s.selectedDate);
   const setSelectedDate = useCalendarStore((s) => s.setSelectedDate);
   const toggleCalendarVisibility = useCalendarStore((s) => s.toggleCalendarVisibility);
@@ -152,6 +153,7 @@ export function Sidebar({
                     <div className="flex items-center gap-2 min-w-0">
                       <Checkbox
                         checked={calendar.isVisible}
+                        disabled={togglingIds.includes(calendar.id)}
                         onChange={() => toggleCalendarVisibility(calendar.id)}
                         style={{ '--checkbox-color': calendar.color } as CSSProperties}
                       />

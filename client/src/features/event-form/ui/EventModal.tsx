@@ -116,6 +116,14 @@ export function EventModal({
     return () => document.removeEventListener('mousedown', handlePointerDown);
   }, [openDropdown]);
 
+  useEffect(() => {
+    if (openDropdown !== 'start' && openDropdown !== 'end') return;
+    const selectedBtn = formRef.current?.querySelector<HTMLElement>(
+      '[data-selected-time="true"]',
+    );
+    selectedBtn?.scrollIntoView({ block: 'center' });
+  }, [openDropdown]);
+
   const parsedDate = parseISO(date);
   const formattedDateLabel = format(parsedDate, 'EEEE, MMMM d');
   const weekdayName = format(parsedDate, 'EEEE');
@@ -248,6 +256,7 @@ export function EventModal({
                           <li key={opt.value}>
                             <button
                               type="button"
+                              data-selected-time={opt.value === startTime ? 'true' : undefined}
                               onClick={() => {
                                 setStartTime(opt.value);
                                 setOpenDropdown(null);
@@ -282,6 +291,7 @@ export function EventModal({
                           <li key={opt.value}>
                             <button
                               type="button"
+                              data-selected-time={opt.value === endTime ? 'true' : undefined}
                               onClick={() => {
                                 setEndTime(opt.value);
                                 setOpenDropdown(null);

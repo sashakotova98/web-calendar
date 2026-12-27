@@ -12,6 +12,7 @@ interface CalendarState {
   selectedDate: Date;
   viewMode: ViewMode;
   isLoading: boolean;
+  togglingIds: string[];
   error: string | null;
 
   setSelectedDate: (date: Date) => void;
@@ -30,6 +31,7 @@ export const useCalendarStore = create<CalendarState>((set, get) => ({
   selectedDate: new Date(),
   viewMode: "day",
   isLoading: false,
+  togglingIds: [],
   error: null,
 
   setSelectedDate: (selectedDate) => set({ selectedDate }),
@@ -41,6 +43,7 @@ export const useCalendarStore = create<CalendarState>((set, get) => ({
       selectedDate: new Date(),
       viewMode: "day",
       isLoading: false,
+      togglingIds: [],
       error: null,
     }),
 
@@ -72,19 +75,38 @@ export const useCalendarStore = create<CalendarState>((set, get) => ({
   },
 
   toggleCalendarVisibility: async (id) => {
-    const target = get().calendars.find((cal) => cal.id === id);
+    const { calendars, togglingIds } = get();
+    if (togglingIds.includes(id)) return;
+
+    const target = calendars.find((cal) => cal.id === id);
     if (!target) return;
 
+    const nextVisible = !target.isVisible;
+
+    set((state) => ({
+      togglingIds: [...state.togglingIds, id],
+      calendars: state.calendars.map((cal) =>
+        cal.id === id ? { ...cal, isVisible: nextVisible } : cal,
+      ),
+      error: null,
+    }));
+
     try {
-      const updated = await calendarApi.update(id, {
-        isVisible: !target.isVisible,
-      });
+      const updated = await calendarApi.update(id, { isVisible: nextVisible });
       set((state) => ({
         calendars: state.calendars.map((cal) => (cal.id === id ? updated : cal)),
-        error: null,
       }));
     } catch {
-      set({ error: "Server is unavailable. Failed to update calendar." });
+      set((state) => ({
+        calendars: state.calendars.map((cal) =>
+          cal.id === id ? { ...cal, isVisible: target.isVisible } : cal,
+        ),
+        error: "Server is unavailable. Failed to update calendar.",
+      }));
+    } finally {
+      set((state) => ({
+        togglingIds: state.togglingIds.filter((item) => item !== id),
+      }));
     }
   },
 
